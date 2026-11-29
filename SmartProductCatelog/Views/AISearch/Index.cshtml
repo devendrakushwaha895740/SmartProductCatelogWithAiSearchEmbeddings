@@ -1,0 +1,20 @@
+@model SmartProductCatalog.Controllers.AISearchViewModel
+@{ ViewData["Title"] = "AI Search"; }
+<div class="text-center mb-4"><h1 class="display-6 fw-bold">AI product search</h1><p class="text-muted">Describe what you need in your own words.</p></div>
+<div class="card border-0 shadow-sm mb-4"><div class="card-body p-4"><form method="post" id="aiSearchForm"><div class="row g-2 align-items-end"><div class="col-12 col-md-7"><label asp-for="Query" class="form-label">What are you looking for?</label><input asp-for="Query" class="form-control form-control-lg" placeholder="comfortable shoes for running" /></div><div class="col-12 col-md-3"><label class="form-label" for="searchCategory">Category</label><select id="searchCategory" class="form-select form-select-lg"><option>All categories</option><option>Shoes</option><option>Shirts</option><option>Headphones</option><option>Bags</option><option>Accessories</option></select></div><div class="col-12 col-md-2"><button class="btn btn-primary btn-lg w-100" type="submit" id="searchButton"><span id="searchText">Search</span><span id="searchSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button></div></div></form></div></div>
+@if (Model.Results.Count > 0)
+{
+    <h2 class="h4 mb-3">Top matches</h2><div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+    @foreach (var result in Model.Results)
+    {
+        var imageUrl = string.IsNullOrWhiteSpace(result.Product.ImageUrl) ? "https://placehold.co/400x300?text=No+Image" : result.Product.ImageUrl;
+        <div class="col"><a class="text-decoration-none text-body" asp-controller="Products" asp-action="Details" asp-route-id="@result.Product.Id"><div class="card product-card h-100 border-0 shadow-sm"><img src="@imageUrl" class="card-img-top" style="height:200px;object-fit:cover" alt="@result.Product.Name" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=No+Image';" /><div class="card-body"><div class="d-flex justify-content-between gap-2 mb-2"><h5 class="card-title mb-0">@result.Product.Name</h5><span class="badge text-bg-success align-self-start">@result.Similarity.ToString("P0") match</span></div><div class="fw-bold text-primary">?@result.Product.Price.ToString("N2")</div></div></div></a></div>
+    }
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(Model.Query))
+{
+    <div class="alert alert-info text-center">No matching products were found. Try describing your preferred category, use, or style.</div>
+}
+
+@section Scripts { <script>document.getElementById('aiSearchForm').addEventListener('submit', function () { document.getElementById('searchButton').disabled = true; document.getElementById('searchText').classList.add('d-none'); document.getElementById('searchSpinner').classList.remove('d-none'); });</script> }
